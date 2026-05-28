@@ -1,0 +1,13 @@
+numpy>=1.24,<2
+opencv-contrib-python==4.10.0.84
+PySide6>=6.6
+PyYAML>=6.0
+openpyxl>=3.1
+
+# OCR backend:
+paddleocr>=3.5,<3.6
+paddlepaddle==3.2.2
+
+# Semantic product similarity backend:
+torch>=2.1
+open_clip_torch>=3.3

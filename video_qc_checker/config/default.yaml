@@ -1,0 +1,123 @@
+sampling:
+  interval_sec: 2.0
+  max_frames: 24
+
+product_matching:
+  engine: auto
+  match_mode: same_type
+  top_k: 5
+  min_coverage: 0.08
+
+openclip:
+  model: ViT-B-32
+  pretrained: laion2b_s34b_b79k
+  device: auto
+
+thresholds:
+  # OpenCV fallback scores are not calibrated like CLIP cosine scores.
+  opencv_product_match:
+    pass: 0.50
+    fail: 0.30
+    hard_fail: 0.18
+    frame_positive: 0.45
+  clip_product_match:
+    pass: 0.72
+    fail: 0.55
+    frame_positive: 0.68
+
+ocr:
+  engine: paddleocr
+  lang: en
+  use_gpu: false
+  max_frames: 24
+  min_confidence: 0.30
+  text_detection_model_name: PP-OCRv5_mobile_det
+  text_recognition_model_name: en_PP-OCRv5_mobile_rec
+
+text_detection:
+  # Shopee domains are always allowed. Generic non-Shopee domains only fail
+  # when nearby OCR text looks like an off-platform buying/contact prompt;
+  # this avoids failing product packaging that prints a brand website.
+  allowed_domains:
+    - shopee.vn
+    - shopee.com
+    - shopee.co.th
+    - shopee.sg
+    - shopee.ph
+    - shopee.com.my
+    - shp.ee
+    - shope.ee
+  external_domains_require_context: true
+
+rules:
+  fail_on_contact: true
+  fail_on_watermark: true
+  fail_on_low_product_coverage: true
+  manual_review_when_ocr_unavailable: true
+
+qr_detection:
+  enabled: true
+  require_decodable: true
+  undecoded_confidence: 0.75
+  max_evidence_frames: 5
+
+watermark:
+  visual_detection:
+    enabled: true
+    # By default, all logo_* image files in video_qc_checker/ are used as
+    # off-platform visual logo templates. Keep template_path for one custom
+    # logo, or template_paths for an explicit list.
+    template_dir: video_qc_checker
+    template_glob: logo_*.*
+    threshold: 0.86
+    platform_thresholds:
+      # TikTok/Douyin marks are often semi-transparent or moving, so allow a
+      # slightly lower template score while keeping the global threshold strict.
+      tiktok: 0.84
+      douyin: 0.84
+    max_evidence_frames: 5
+    min_logo_size_ratio: 0.035
+    min_logo_side_px: 24
+    max_logo_size_ratio: 0.24
+    max_logo_side_px: 260
+    use_masked_color_score: false
+    masked_color_logos:
+      - facebook
+    masked_color_accept_threshold: 0.98
+    use_edge_score: false
+    gray_score_weight: 0.90
+    edge_only_threshold: 0.88
+    max_scan_short_side: 420
+    max_frames: 16
+    early_accept_threshold: 0.95
+    stop_after_max_evidence: true
+    roi_width_ratio: 0.46
+    roi_height_ratio: 0.28
+    scan_side_regions: true
+    scan_center_region: true
+    scan_full_frame: false
+    side_roi_width_ratio: 0.52
+    side_roi_height_ratio: 0.76
+    center_roi_width_ratio: 0.72
+    center_roi_height_ratio: 0.72
+    scale_steps: 14
+    facebook_color_detection:
+      enabled: true
+      min_size_ratio: 0.055
+      max_size_ratio: 0.18
+      min_circularity: 0.20
+      min_blue_fill: 0.36
+      max_blue_fill: 0.76
+      min_blue_saturation: 170
+      min_blue_value: 170
+      min_white_ratio: 0.08
+      min_center_white_ratio: 0.22
+      min_score: 0.72
+
+evidence:
+  save_product_top_frames_on_pass: false
+  save_product_top_frames_on_non_pass: true
+  product_frame_count: 5
+
+history:
+  enabled: true
